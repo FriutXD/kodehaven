@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kodehaven | Træn C</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 4% 40px;max-width:960px;background:#faf9f2;color:#193e34;font:17px/1.65 system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit;border:1px solid #d4ded5;border-radius:14px;background:#fff;padding:13px 18px}
+button{cursor:pointer;font-weight:650;transition:transform .15s}
+button:hover:enabled{transform:translateY(-2px);border-color:#387560}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus,textarea:focus{outline:3px solid #d28a35}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0}
+header button{background:none;border:none;padding:0;font-size:23px;letter-spacing:-1px}
+small,.label{font-size:14px;font-weight:600;color:#486458}
+.label{letter-spacing:1.6px;text-transform:uppercase;font-size:12px}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font: bold clamp(34px,5vw,56px)/1.1 Georgia,serif;letter-spacing:-1.8px}
+h2{font-size:clamp(21px,3vw,25px);line-height:1.3;letter-spacing:-.5px;overflow-wrap:anywhere}
+.hero,.panel{border-radius:26px;padding:clamp(22px,4vw,44px)}
+.hero{background:#dcefdc;position:relative;overflow:hidden;isolation:isolate}
+.hero p{max-width:68%;margin:0}
+svg{position:absolute;width:35%;max-height:98%;right:1%;bottom:0;z-index:-1}
+.primary{background:#194f40;color:white;border-color:#194f40}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);margin:22px 0;background:white;border:1px solid #d4ded5;border-radius:20px;overflow:hidden}
+.card{text-align:left;display:flex;align-items:center;gap:18px;padding:18px 24px;border:0;border-radius:0;line-height:1.4}
+.card+.card{border-top:1px solid #e1e8e2}
+.card:hover:enabled,.card:focus-visible{transform:none;background:#f0f7ef;outline-offset:-4px}
+.card span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.icon{background:#edf5ef;border-radius:12px;min-width:46px;text-align:center;padding:8px 4px;font:bold 18px/30px monospace}
+.card small{display:block;font-size:15px;font-weight:450;margin-top:4px}
+.paths .card{font-size:19px;padding-block:22px}
+.topics .card{padding-block:12px}
+.topics .icon{background:none}
+.topics small{margin:0;white-space:nowrap}
+.training{max-width:780px;margin:auto}
+.training h2{margin:0}
+.training .mode{justify-content:space-between;margin:24px 0 0}
+.training summary{font-size:19px;padding:8px 0}
+.panel p,.panel li{max-width:65ch}
+.panel select{min-width:0}
+.panel label select{display:block;width:100%;margin:6px 0 20px;text-overflow:ellipsis}
+progress{display:block;width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;accent-color:#448568;margin:10px 0 4px;background:#edf0ec}
+progress::-webkit-progress-bar{background:#edf0ec}
+progress::-webkit-progress-value{background:#448568}
+.panel{background:white;border:1px solid #d4ded5;max-width:780px;margin:auto}
+pre,textarea,input{font:16px/1.6 Consolas,monospace;width:100%;tab-size:4}
+pre{padding:18px;border-radius:15px;background:#193e34;color:#edffd9;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .gap{width:var(--width);max-width:100%;padding:4px 7px;border:2px solid #ffc265;border-radius:6px;font:inherit;line-height:1.35;color:#14372c;background:#fff6d8;vertical-align:baseline}
+pre .gap:disabled{opacity:1;background:#e1f4df;border-color:#83c994}
+.demo{border-left:3px solid #84ac8a;padding:0 0 0 16px;margin:20px 0 28px}
+.demo pre{background:#eff5ef;color:#193e34;margin:8px 0}
+.lessonNav{margin-top:24px;border-top:1px solid #d4ded5;padding-top:18px}
+.lessonNav button{font-size:15px}
+textarea{min-height:175px;resize:vertical}
+form button:not(.primary){display:block;width:100%;text-align:left;margin:9px 0;font-family:Consolas,monospace}
+form .primary,details,.feedback{margin-top:16px}
+summary{cursor:pointer;font-weight:650}
+.guide{background:#edf5ef;border-radius:14px;padding:15px 18px;margin:16px 0;overflow-wrap:anywhere}
+.guide summary{color:#194f40}
+.guide p{margin:10px 0 0}
+select{font:inherit;color:inherit;background:white;padding:10px;border:1px solid #95b4a4;border-radius:12px;max-width:100%}
+.mode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.compare{overflow-wrap:anywhere;white-space:pre-wrap}
+.panel textarea{min-height:115px}
+.panel .guide details{border-top:1px solid #bdd4c6;padding-top:12px}
+ol{padding-left:24px;margin-bottom:0}
+li{padding-left:4px;margin:9px 0}
+li::marker{font-weight:bold}
+code{font-weight:bold;overflow-wrap:anywhere}
+.feedback{border-radius:16px;background:#e1f4df;padding:20px;overflow-wrap:anywhere}
+.miss{background:#fff0d4}
+.panel h2{margin-top:24px}
+footer{font-size:14px;color:#486458}
+@media(max-width:700px){
+.hero p{max-width:75%;font-size:16px}
+svg{width:27%;right:0}
+header button{font-size:20px}
+.card,.paths .card{gap:10px;padding:16px 12px;font-size:16px}
+.icon{min-width:36px;font-size:15px;padding:4px}
+.topics .icon{display:none}
+.panel{padding:18px}
+pre{padding:14px}
+.panel .row select{width:100%}
+.mode select{width:100%}
+}
+</style>
+<header><button onclick="home()">🌱 Kodehaven</button><small id="stats"></small></header>
+<div id="warning" role="alert"></div>
+<main id="app"></main>
+<template id="plant">
+<svg viewBox="0 0 320 260" aria-hidden="true">
+<circle cx="168" cy="145" r="110" fill="#f7f4c9"/>
+<ellipse cx="164" cy="235" rx="128" ry="13" fill="#b0d6ad"/>
+<g stroke="#194f40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M161 158 Q164 98 144 66 M160 130 Q172 90 208 80" fill="none"/>
+<path d="M152 92 Q82 106 71 28 Q149 18 152 92Z" fill="#85bf6c"/>
+<path d="M179 105 Q178 39 261 49 Q251 122 179 105Z" fill="#56a778"/>
+<path d="M152 92 L112 58 M179 105 L220 77" fill="none"/>
+<path d="M95 151 L112 223 Q116 235 127 235 H200 Q212 235 214 222 L229 151Z" fill="#f49971"/>
+<rect x="84" y="131" width="155" height="31" rx="10" fill="#ffb490"/>
+<path d="M135 185v6 M190 185v6 M153 194q10 13 19 0" fill="none"/>
+</g>
+<path d="M55 96l6 17 17 6-17 6-6 17-6-17-17-6 17-6Z M261 144l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#e8a534"/>
+<text x="182" y="36" fill="#39725c" font-size="23" font-family="monospace">{ }</text>
+</svg>
+</template>
+<script>
+const topics=[
+ ['C fra bunden','%d'],['Valg og løkker','i++'],['Arrays og tekst','[ ]'],['Funktioner og pointere','&x'],
+ ['Structs og data','->'],['Hukommelse','*p'],['Filer og fejlfinding','!'],['BMI og MAP','ƒx']
+]
+const bank=[]
+function add(topic,title,code,answer,hint,why){
+  bank.push({id:bank.length,topic,title,code,answer,hint,why})
+}
+add(0,'Hvilken header deklarerer printf og scanf?','',['<stdio.h>','<stdlib.h>','<string.h>'],'Tænk på standard input og output.','Skriv #include <stdio.h> øverst. string.h handler om tekst, mens stdlib.h bl.a. deklarerer malloc.')
+add(0,'Hvad bliver skrevet på skærmen?','double x = 7 / 2;\nprintf("%.1f", x);','3.0','Se på typerne på højre side først.','Begge operander er heltal. Divisionen giver 3, før resultatet bliver til en double. Brug 7.0 / 2 for at få 3.5.')
+add(0,'Udfyld formatet, så temperaturen vises som 36.75.','double t = 36.75;\nprintf("___", t);','%.2f','Præcisionen står mellem % og f.','Punktummet efterfølges af antallet af decimaler. %f alene viser normalt seks decimaler.')
+add(0,'Hvilket argument mangler for at gemme et heltal i alder?','int alder;\nscanf("%d", ___);',['&alder','alder','*alder'],'Funktionen skal kunne ændre den oprindelige variabel.','&alder er adressen på en int. scanf skriver tallet på den adresse. Kontrollér også, at scanf returnerer 1.')
+add(1,'Hvad er summen efter løkken?','int sum = 0;\nfor (int i = 1; i <= 5; i += 2)\n    sum += i;','9','Skriv værdierne af i ned.','i er 1, 3 og 5. Summen vokser fra 0 til 1, 4 og til sidst 9.')
+add(1,'Hvad printer koden?','int x = 0;\ndo { x++; } while (x < 0);\nprintf("%d", x);','1','Hvornår testes betingelsen?','do-while kører kroppen før den første test. x bliver 1, så testen er falsk.')
+add(1,'Hvad printer denne switch?','switch (2) {\n  case 1: printf("A"); break;\n  case 2: printf("B");\n  default: printf("C");\n}',['BC','B','C'],'Find det næste break efter case 2.','Der er intet break efter B. Programmet fortsætter derfor ind i default og skriver også C.')
+add(1,'Hvilken betingelse vælger alle tal fra og med 4 til og med 8?','if (___) printf("OK");',['x >= 4 && x <= 8','4 <= x <= 8','x >= 4 || x <= 8'],'Begge grænser skal holde samtidig.','&& kræver to sande sammenligninger. I C bliver 4 <= x først til 0 eller 1 i den kædede version, og begge er højst 8.')
+add(2,'Hvad printer programmet?','int a[] = {5, 2, 8, 6};\nprintf("%d", a[a[1]]);','8','Start med det inderste opslag.','Indeks starter ved 0. a[1] er 2, og a[2] er 8.')
+add(2,'Hvor mange bytes fylder s?','char s[] = "Dina";\nprintf("%zu", sizeof s);','5','En C-streng har et skjult sidste tegn.','Fire bogstaver og et afsluttende nul-tegn fylder fem bytes. strlen(s) ville give 4.')
+add(2,'Hvad ses mellem klammerne?','char s[] = "ESP32";\ns[0] = \'\\0\';\nprintf("[%s]", s);',['[]','[SP32]','[0SP32]'],'%s stopper ved det første nul-tegn.','Teksten er nu tom, selv om resten af tegnene stadig ligger i arrayet. Det er samme idé som i ESP32-opgaven fra 2025.')
+add(2,'Hvad står der efter én gennemløbning af bubble sort?','int a[] = {4, 2, 3, 1};\nfor (int i = 0; i < 3; i++) {\n    if (a[i] > a[i+1]) {\n        int t = a[i];\n        a[i] = a[i+1];\n        a[i+1] = t;\n    }\n}',['2 3 1 4','1 2 3 4','2 4 3 1'],'Følg det største tal.','4 bytter med 2, så med 3 og til sidst med 1. Kun det største tal er garanteret på plads efter første tur.')
+add(3,'Hvilken værdi får x i main?','void plus(int n) { n++; }\n\nint main(void) {\n    int x = 7;\n    plus(x);\n    printf("%d", x);\n}','7','Er n en kopi eller en adresse?','C sender værdier som kopier. n ændres til 8, men x forbliver 7.')
+add(3,'Hvad printer koden?','int x = 6;\nint *p = &x;\n*p += 3;\nprintf("%d", x);','9','*p er det, som p peger på.','p indeholder adressen på x. At lægge 3 til *p ændrer derfor x direkte.')
+add(3,'Hvilket udtryk giver det tredje element?','int a[] = {4, 8, 12};\nint *p = a;',['*(p + 2)','*p + 2','*(p + 3)'],'Første element ligger ved offset 0.','p + 2 peger to elementer frem. *p + 2 giver derimod 4 + 2.')
+add(3,'Skriv hele funktionen, der bytter to heltal via pointere. Brug en midlertidig variabel.','void swap(int *a, int *b)',null,'Gem den første værdi, inden du overskriver den.','void swap(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *b = tmp;\n}\n// x=3, y=8: swap(&x, &y) giver x=8, y=3.')
+add(4,'Hvilket udtryk læser den anden patients puls?','struct Patient { int id; int puls; };\nstruct Patient p[3] = {{1,65},{2,72},{3,68}};',['p[1].puls','p[2].puls','p.puls[1]'],'Vælg først patienten, derefter feltet.','p[1] er den anden struct. Punktummet vælger feltet puls, som er 72.')
+add(4,'Hvad kan du skrive i stedet for (*p).id?','struct Test { int id; };\nstruct Test t = {42};\nstruct Test *p = &t;',['p->id','p.id','*p.id'],'p er en pointer til en struct.','Pilen følger pointeren og vælger feltet i ét udtryk. På selve variablen t bruger du t.id.')
+add(4,'Hvor mange målinger tælles med?','typedef struct { double v; } Test;\nTest a[] = {{1.1},{1.3},{1.2}};\nint n = 0;\nfor (int i=0; i<3; i++)\n    if (a[i].v > 1.2) n++;','1','Skal grænseværdien selv tælles med?','Kun 1.3 er større end 1.2. Med >= ville n blive 2.')
+add(4,'Skriv funktionen, som returnerer summen af alle point. Et tomt array skal give 0.','struct Spiller { int point; };\nint sum(const struct Spiller a[], int n)',null,'Start på nul og brug indeks mindre end n.','int sum(const struct Spiller a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        s += a[i].point;\n    return s;\n}\n// Test: {2, 5, 0} giver 7. n=0 giver 0.')
+add(5,'Hvilken linje skal fjernes? Antag at malloc lykkes.','int a[5];\nint *b = malloc(5 * sizeof *b);\nfree(a);\nfree(b);',['free(a);','free(b);','Ingen af dem'],'Hvilken plads er reserveret med malloc?','Det lokale array a har automatisk levetid og må ikke frigives med free. b peger på dynamisk hukommelse, der skal frigives.')
+add(5,'Hvad reserverer plads til n heltal, når n er et lille positivt tal?','int *p = ___;',['malloc(n * sizeof *p)','malloc(sizeof n)','malloc(n + sizeof *p)'],'Antal gange plads pr. element.','sizeof *p giver størrelsen på én int i bytes. sizeof n er kun størrelsen på tælleren.')
+add(5,'Hvad skal testen være, hvis programmet skal melde fejl ved mislykket allokering?','int *p = malloc(20 * sizeof *p);\nif (___) return 1;',['p == NULL','*p == 0','p = NULL'],'Test adressen, før du læser noget gennem den.','malloc returnerer NULL ved fejl. = tildeler en værdi, mens == sammenligner.')
+add(5,'Hvorfor giver udtrykket ikke pålideligt antallet af elementer?','void vis(int a[]) {\n    size_t n = sizeof a / sizeof a[0];\n}',['a er en pointer her','sizeof tæller kun til 10','a[0] er altid nul'],'Hvad modtager funktionen egentlig?','Arrayparameteren bliver til int *a. Beregn længden dér, hvor arrayet er defineret, og send den med som en ekstra parameter.')
+add(6,'Hvilken test sikrer, at begge tal blev læst?','int a, b;\nwhile (fscanf(f, "%d,%d", &a, &b) ___) {\n    printf("%d", a + b);\n}',['== 2','!= EOF','== 1'],'fscanf returnerer antallet af vellykkede tildelinger ved et match.','To felter kræver to tildelinger. Ved fejl i formatet kan resultatet være 0 eller 1, selv om filen ikke er slut.')
+add(6,'Hvad bør komme lige efter åbning af filen?','FILE *f = fopen("data.csv", "r");',['if (!f) return 1;','free(f);','fclose(f);'],'Filen kan mangle.','fopen kan returnere NULL. Kontrollér det før læsning, og brug fclose efter sidste læsning.')
+add(6,'Ret løkken. Skriv kun den nye sammenligningsoperator.','int a[4];\nfor (int i=0; i <= 4; i++) a[i] = 0;','<','Det sidste lovlige indeks er 3.','i < 4 giver præcis fire gennemløb. At skrive i a[4] går uden for arrayet og giver udefineret opførsel.')
+add(6,'Hvorfor bliver OK skrevet, selv om x starter på 0?','int x = 0;\nif (x = 5) printf("OK");',['Der tildeles 5','0 betyder sand','printf ignorerer if'],'Tæl lighedstegnene.','Tildelingen giver værdien 5, som er sand. Brug x == 5 til sammenligning. Compileradvarsler kan hjælpe dig med at opdage fejlen.')
+add(7,'Hvad er BMI med én decimal, når vægten er 81 kg og højden 180 cm?','double m = cm / 100.0;\nprintf("%.1f", kg / (m * m));','25.0','Omregn først til 1,80 meter.','1,8 gange 1,8 er 3,24. 81 divideret med 3,24 giver 25,0.')
+add(7,'Hvad returnerer kaldet?','double map(double dia, double sys) {\n    return dia + (sys - dia) / 3.0;\n}\n// map(75, 120)','90','Beregn forskellen først.','120 minus 75 giver 45. En tredjedel er 15, og 75 + 15 giver 90.')
+add(7,'Hvad bevarer decimalerne, når dia og sys er int?','double resultat = ___;',['(2 * dia + sys) / 3.0','(2 * dia + sys) / 3','(double)((2 * dia + sys) / 3)'],'En konvertering efter divisionen er for sen.','3.0 gør divisionen til en flydende beregning. Prøv dia=80 og sys=120: 280/3 giver 93, mens 280/3.0 giver ca. 93,33.')
+add(7,'Skriv en funktion, der udskriver BMI med én decimal pr. linje for n personer. Alle højder er positive og angivet i cm.','void visBMI(const double kg[], const int cm[], int n)',null,'Brug samme indeks i de to arrays og undgå heltalsdivision.','void visBMI(const double kg[], const int cm[], int n) {\n    for (int i = 0; i < n; i++) {\n        double m = cm[i] / 100.0;\n        printf("%.1f\\n", kg[i] / (m*m));\n    }\n}\n// Med stdio.h: 81 kg og 180 cm giver 25.0.\n// 64 kg og 160 cm giver også 25.0.')
+
+const lessons=[
+  ['En funktion er en lille opskrift, du kan bruge ved at skrive dens navn. En header er en oversigt, der fortæller C, hvordan du bruger bestemte funktioner.',
+   'printf skriver tekst eller tal på skærmen. scanf læser det, du taster.',
+   'På engelsk hedder det input og output, forkortet I/O. std betyder standard. Sæt delene sammen: std + io.',
+   'Skriv #include <stdio.h> øverst i programmet. Så kender C begge funktioner, når du bruger dem.'],
+  ['En variabel er som en kasse med et navn. double x betyder, at kassen x kan rumme decimaltal. Ved = regner computeren først højre side ud og gemmer derefter svaret til venstre.',
+   'Forestil dig 7 æbler fordelt ligeligt mellem 2 personer. Hvis æblerne skal være hele, får hver person 3, og der er 1 til rest.',
+   '7 og 2 er begge heltal. Derfor beholder / kun de 3 hele. Når x modtager resultatet, er resten allerede væk.',
+   '%.1f viser én decimal, så skærmen viser 3.0. Skriver du 7.0 / 2, regner C med decimaler fra starten og får 3.5.'],
+  ['printf betyder her “vis på skærmen”. Inde i anførselstegnene fortæller du, hvordan tallet skal se ud. De tre streger er en tom plads, som du skal udfylde.',
+   'Tallet ligger i variablen t. Bogstavet f i %f fortæller printf, at det skal vise et tal med decimaler.',
+   'Tæl cifrene efter punktummet i 36.75: der er to. Sæt derfor .2 mellem % og f.',
+   'Hele linjen bliver printf("%.2f", t);. Hvis t var 5, ville samme format vise 5.00. Det ændrer kun visningen.'],
+  ['int alder opretter en plads til et heltal. scanf skal læse fra tastaturet og lægge tallet et bestemt sted. %d betyder her, at vi vil læse et heltal.',
+   'Tænk på en postkasse: Indholdet og adressen er to forskellige ting.',
+   'alder er kassens navn. &alder betyder “adressen på kassen alder”. Det er adressen, scanf skal bruge.',
+   'Taster du 24, kan scanf nu gemme 24 i alder. Ved succes returnerer scanf 1, fordi det lykkedes at læse ét tal.'],
+  ['En løkke gentager en instruktion. Læs for som tre små beskeder: start her; fortsæt så længe dette passer; gør dette efter hver tur. += betyder “læg til og gem igen”.',
+   'Start med sum = 0 og i = 1. Testen i <= 5 spørger, om i er mindre end eller lig med 5. Ja, så sum bliver 0 + 1 = 1.',
+   'i += 2 flytter i fra 1 til 3. Testen er stadig sand. Nu bliver sum til 1 + 3 = 4.',
+   'Næste i er 5. Lighed er tilladt, så sum bliver 4 + 5 = 9. Derefter er i lig med 7. Testen siger nej, og løkken stopper.'],
+  ['Læs do som “gør dette” og while som “skal vi tage en tur mere?”. Klammerne { } samler de instruktioner, der hører sammen.',
+   'x begynder på 0. Inde i klammerne betyder x++ “læg 1 til x”. Nu er x altså 1.',
+   'Først nu spørger programmet: Er 1 mindre end 0? Nej. Derfor bliver der ikke en tur mere.',
+   'printf viser 1. En almindelig while-løkke ville teste først og i dette eksempel aldrig nå ind til x++.'],
+  ['En switch vælger et startsted i en liste. Hvert case er et skilt med et tal. break er beskeden “gå ud af listen”.',
+   'Tallet i switch er 2. Computeren springer direkte til case 2 og kommer derfor ikke forbi A.',
+   'Den skriver B. Der står ikke break bagefter, så den læser videre på næste linje.',
+   'default er normalt startstedet, hvis intet passer. Man kan også nå det ved at fortsætte direkte fra B. Derfor skrives C lige efter B.'],
+  ['if betyder “hvis”. Koden efter parentesen kører kun, hvis testen er sand. >= betyder “større end eller lig med”, og <= betyder “mindre end eller lig med”.',
+   'Prøv x = 6. Både 6 >= 4 og 6 <= 8 passer. && betyder “og”, så begge krav skal være opfyldt.',
+   'Prøv x = 10. Det første krav passer, men ikke det andet. || betyder “eller” og ville derfor fejlagtigt lukke 10 ind.',
+   'I 4 <= x <= 8 regner C først 4 <= x ud som 0 (nej) eller 1 (ja). Begge er mindre end 8. Skriv i stedet to fulde tests med && imellem.'],
+  ['Et array er en række kasser. Tallet i [ ] er kassens nummer, også kaldet indeks. I C har den første kasse nummer 0. Et opslag kan selv indeholde et opslag.',
+   'Skriv rækken ud med numre: kasse 0 har 5, kasse 1 har 2, kasse 2 har 8, og kasse 3 har 6.',
+   'Læs indefra: a[1] giver tallet 2. Brug det i stedet for det inderste opslag.',
+   'Nu står der a[2]. Kasse 2 indeholder 8. Det er værdien, som printf viser.'],
+  ['char er en plads til én byte, en lille enhed af hukommelse. En tekst i C er en række af sådanne pladser. sizeof måler, hvor meget plads hele rækken fylder.',
+   'Bogstaverne D, i, n og a bruger her én plads hver.',
+   'C lægger automatisk et usynligt stoptegn, skrevet \\0, efter a. Ellers ville programmet ikke vide, hvor teksten slutter.',
+   'sizeof tæller alle fem pladser. Funktionen strlen tæller kun frem til stoptegnet og ville derfor give 4.'],
+  ['En tekst ligger som tegn på række. Med s[0] vælger du det allerførste tegn. %s beder printf vise tekst fra begyndelsen og frem til et stoptegn.',
+   'Før ændringen ligger tegnene sådan: E, S, P, 3, 2, \\0. Det sidste tegn betyder stop.',
+   's[0] = \'\\0\' erstatter E med et stoptegn. S og resten flytter sig ikke.',
+   'printf skriver først [. Så møder %s straks stoptegnet og skriver ingenting. Til sidst skriver printf ]. Derfor ser du [].'],
+  ['Bubble sort sammenligner to naboer ad gangen. Hvis den venstre er størst, bytter de plads. Variablen t er en midlertidig holdeplads, så ingen af tallene går tabt.',
+   'i = 0: Sammenlign 4 og 2. Gem 4 i t, flyt 2 til venstre og læg 4 til højre. Rækken er nu 2 4 3 1.',
+   'i = 1: Sammenlign 4 og 3. De bytter, så rækken bliver 2 3 4 1.',
+   'i = 2: Byt 4 og 1. Nu står der 2 3 1 4. Ved i = 3 stopper løkken. Der skal flere ture til for at sortere hele rækken.'],
+  ['En funktion er en navngivet opskrift. Programmet starter i main. Når du ser plus(x), skal du gå op til opskriften plus og se, hvad den gør med det tal, den får.',
+   'I main ligger 7 i kassen x. Kaldet plus(x) giver funktionen en kopi af 7 i en ny kasse, n.',
+   'n++ øger kopien til 8. Det er som at ændre på en fotokopi. Originalen er stadig 7.',
+   'void betyder, at plus ikke sender noget resultat tilbage. Efter kaldet viser printf værdien i den oprindelige kasse x, nemlig 7.'],
+  ['Forestil dig en kasse og en seddel med kassens adresse. Kassen er en variabel. Sedlen kaldes en pointer. & finder adressen, og * foran en eksisterende pointer betyder “gå hen til adressen”.',
+   'int x = 6 opretter en kasse med navnet x og lægger 6 i den.',
+   'int *p opretter en pointer til et heltal. Med = &x skriver vi adressen på x på sedlen p. Der er stadig kun én kasse med tallet 6.',
+   '*p += 3 betyder “gå til kassen, læg 3 til og gem det samme sted”. Nu indeholder x tallet 9. Derfor viser printf 9.'],
+  ['En pointer kan pege på en plads i en række. Når du lægger 1 til pointeren, går du én plads frem. Når du i stedet lægger 1 til tallet på pladsen, bliver tallet større.',
+   'p starter på den første plads, der indeholder 4. Gå én plads frem til 8 og endnu én til 12.',
+   'Parentesen i *(p + 2) sørger for, at vi går to pladser frem først. Stjernen henter så tallet 12.',
+   '*p + 2 ville først hente 4 og derefter lægge 2 til, altså 6. Efter tre skridt står du uden for rækken og må ikke hente et tal der.'],
+  ['Du har to glas med forskelligt indhold og skal bytte det om. Brug et tredje glas som mellemstation. Her er a og b adresser, mens *a og *b er indholdet. Skriv funktionens første linje fra opgaven og sæt dine instruktioner mellem { og }.',
+   'Lad *a være 3 og *b være 8. int tmp = *a; gemmer en kopi af 3, så du ikke mister tallet.',
+   '*a = *b; kopierer 8 ind på den første plads. Nu står der 8 begge steder, men tmp husker stadig 3.',
+   '*b = tmp; lægger 3 på anden plads. Tjek, at du får 8 og 3 hos den, der kaldte funktionen. void betyder, at du ikke behøver returnere et tal.'],
+  ['En struct er som et kort med navngivne felter. Her står der id og puls på hvert kort. Et array af structs er en række af disse kort, nummereret fra 0.',
+   'I {1,65} er det første tal id og det næste puls. Rækkefølgen følger felterne i struct Patient.',
+   'Det første kort hedder p[0]. Det andet hedder p[1] og indeholder {2,72}.',
+   'Punktummet betyder “vælg felt”. p[1].puls henter 72, mens p[1].id ville hente 2.'],
+  ['Et kort med flere oplysninger kaldes en struct. Her er t selve kortet, og p er en pointer, altså en seddel med adressen på kortet.',
+   '&t finder kortets adresse. Den gemmer vi i p.',
+   'Læs (*p).id i to trin: Følg adressen med *p, og læs så feltet id med punktummet. På kortet står der 42.',
+   'Pilen -> samler de to trin. Brug p->id, når du har adressen, og t.id, når du har selve kortet.'],
+  ['typedef giver en type et kort navn. Her hedder typen Test. Hver Test er et lille kort med et decimaltal i feltet v. n er en tæller, og n++ tæller én op.',
+   'Start med n = 0. a[0].v er tallet på første kort. 1.1 er ikke større end 1.2, så n forbliver 0.',
+   'På andet kort står 1.3. Det er større end 1.2, så n går fra 0 til 1.',
+   'Sidste kort har præcis 1.2. Tegnet > kræver mere end, ikke det samme som. Tælleren slutter på 1.'],
+  ['Forestil dig en stak spillerkort. a er rækken af kort, og n er antallet. const betyder her, at du må læse kortene, men ikke ændre dem gennem a. int foran sum fortæller, at du skal sende et heltal tilbage.',
+   'Kopiér linjen med sum og åbn med {. Opret et regnskab med int s = 0; så du starter på nul.',
+   'Lad i gå fra 0, så længe i < n. Hent hver spillers point med a[i].point. Med 2, 5 og 0 point vokser s fra 0 til 2, så 7 og til sidst 7.',
+   'Sæt return s; efter løkken, så alle spillere kommer med. Luk med }. Hvis n er 0, springer løkken helt over, og resultatet er 0.'],
+  ['Tænk på to slags plads: din egen skrivebordsplads og et lejet skab. malloc lejer ekstra plads, og free afleverer den igen. Du skal vide, hvor pladsen kom fra.',
+   'int a[5] opretter fem pladser direkte i den lokale kodeblok. De ophører automatisk med at eksistere, når blokken slutter.',
+   'malloc reserverer derimod plads, som du selv skal aflevere. b gemmer adressen på den plads.',
+   'Behold free(b), når du er færdig. Fjern free(a), fordi a ikke kom fra malloc. Ellers kan du ikke regne med, hvordan programmet opfører sig.'],
+  ['Hukommelse måles i bytes. malloc vil vide, hvor mange bytes du vil reservere i alt. Tænk på en række lige store flyttekasser: Hvor mange kasser, og hvor stor er hver kasse?',
+   'p skal pege på et heltal. sizeof *p fortæller, hvor mange bytes ét sådant heltal fylder.',
+   'Hvis du vil have 5 tal, og ét fylder 4 bytes på maskinen, skal du bruge 5 gange 4 = 20 bytes.',
+   'Derfor ganger vi n med sizeof *p. sizeof n alene måler kun pladsen til selve tallet 5, ikke til fem tal.'],
+  ['malloc forsøger at finde ledig plads. Hvis det lykkes, får du en adresse. Ellers får du NULL, som betyder “ingen adresse”. if stiller et ja/nej-spørgsmål.',
+   'p er svaret fra malloc. Vi skal undersøge, om det svar er NULL.',
+   '== spørger “er de ens?”. Derfor betyder if (p == NULL) “hvis vi ikke fik en adresse”. return 1 afbryder her funktionen med en fejlkode.',
+   'Et enkelt = ville overskrive adressen. *p ville prøve at læse på adressen, før vi ved, om den findes.'],
+  ['Forestil dig en hel bog og en seddel med adressen på bogen. sizeof måler det, du faktisk har i hånden. At måle sedlen fortæller ikke, hvor mange sider bogen har.',
+   'Hvor du opretter et array, kan du dele hele rækkens størrelse i bytes med størrelsen på ét element. Eksempel: 20 bytes delt med 4 giver 5 pladser.',
+   'Inde i vis betyder int a[] som parameter, at funktionen kun får en pointer til første plads. sizeof a måler nu selve adressens størrelse.',
+   'Er adressen 8 bytes og hvert tal 4, får du 8 / 4 = 2, selv om der var 5 tal. Beregn antallet før kaldet, og giv funktionen det som et ekstra tal.'],
+  ['fscanf læser fra en åben fil, her kaldet f. Hvert %d står for et heltal, og kommaet imellem dem skal også stå i filen. &a og &b viser, hvor tallene skal gemmes.',
+   'Ved teksten 4,7 læser funktionen 4 ind i a og 7 ind i b. Den melder 2 tilbage, fordi den har gemt to tal.',
+   'Ved 4,hej kan den kun gemme 4. Den melder 1 tilbage. Så har vi ikke to nye tal at lægge sammen.',
+   'while skal kun gentage, når svaret er præcis 2. EOF er et særligt signal, fx ved filens slutning. At svaret ikke er EOF, garanterer ikke to tal.'],
+  ['fopen beder computeren åbne en fil. Bogstavet r står for read, altså læs. f er det, vi bagefter skal bruge til at læse fra filen.',
+   'Hvis filen mangler, eller du ikke har adgang, kan fopen ikke åbne den. Så får f værdien NULL.',
+   '! betyder “ikke”. Her betyder if (!f) det samme som if (f == NULL). return 1 stopper funktionen med en fejlkode, hvis åbningen mislykkedes.',
+   'Hvis filen blev åbnet, kan du læse fra den. Først når du er færdig, skal du lukke med fclose(f). free er ikke en kommando til at lukke filer.'],
+  ['int a[4] opretter fire pladser. i er nummeret på den plads, vi skriver på. I midten af for står testen, der afgør, om vi må tage en tur mere.',
+   'Tegn fire kasser og giv dem numrene 0, 1, 2 og 3. Det er alle de pladser, vi har.',
+   '<= betyder “mindre end eller lig med”. Derfor siger den oprindelige test også ja til 4. Men a[4] er den femte plads, som ikke findes her.',
+   'Brug < i stedet. Når i når 4, er 4 < 4 falsk, så løkken stopper, inden den skriver uden for rækken.'],
+  ['if kører kun den næste instruktion, hvis det i parentesen regnes som sandt. I C betyder tallet 0 falsk, og alle andre heltal betyder sandt.',
+   'x starter på 0. Inde i parentesen står ét lighedstegn. Det er en ordre: “gem 5 i x”.',
+   'Selve ordren giver også værdien 5. Det er ikke 0, så if siger ja, og printf viser OK.',
+   'Vil du i stedet spørge “er x lig med 5?”, skriver du x == 5. Med startværdien 0 bliver svaret nej, og intet skrives.'],
+  ['BMI er her et regnestykke: vægt i kilo delt med højden i meter gange sig selv i nævneren. I C betyder / division og * gange. Parenteserne angiver, hvad der skal regnes først.',
+   '100 cm er 1 meter. Derfor bliver 180 / 100.0 til 1.8 meter. I C skriver man decimaltal med punktum.',
+   'Regn parentesen ud: m * m er 1,8 gange 1,8, altså 3,24.',
+   'Del 81 med 3,24. Det giver 25. Formatet %.1f kræver én decimal, så printf skriver 25.0.'],
+  ['map er her navnet på en funktion, der beregner et gennemsnitligt blodtryk ud fra to tal. Læs tallene i samme rækkefølge som navnene i den øverste parentes. return sender regneresultatet tilbage.',
+   'I map(75, 120) går det første tal til dia og det andet til sys. Sæt dem ind: 75 + (120 - 75) / 3.0.',
+   'Start med parentesen: 120 minus 75 er 45. Division kommer før plus, så del 45 med 3. Det giver 15.',
+   'Læg de 15 til de oprindelige 75. Funktionen giver 90 tilbage. Den skriver ikke selv tallet på skærmen.'],
+  ['int betyder heltal. double kan også rumme decimaler. Det afgørende er, hvilke slags tal der står på hver side af /, når computeren udfører divisionen.',
+   'Prøv dia = 80 og sys = 120. Parentesen giver 2 gange 80 plus 120, altså 280.',
+   '280 / 3 deler to heltal. C beholder kun 93. Hvis du bagefter skriver (double) foran hele resultatet, får du 93,0. Den tabte del kommer ikke igen.',
+   'Med 3.0 er det ene tal allerede et decimaltal, når divisionen sker. Derfor får du cirka 93,33 i stedet.'],
+  ['Du får to lister. På plads 0 står første persons vægt i kg[0] og højde i cm[0]. n fortæller, hvor mange personer der er. void betyder, at funktionen ikke skal sende et tal tilbage. Den skal vise svarene.',
+   'Kopiér linjen med visBMI og åbn med {. Lad i starte på 0, fortsæt mens i < n, og læg 1 til i efter hver person. Så passer vægt og højde sammen.',
+   'Regn centimeter om til meter med cm[i] / 100.0. For 180 cm får du 1,8. Brug 100.0, for med heltallet 100 ville 180 / 100 kun blive 1.',
+   'Del kg[i] med (m*m). For 81 kg bliver det 81 / 3,24 = 25. %.1f viser 25.0, og \\n starter en ny linje. Tjek også 72 kg og 200 cm: næste linje skal vise 18.0.']
+]
+const moreHints=[
+ 'Find forkortelsen for standard (std) efterfulgt af de engelske forbogstaver for at læse ind og skrive ud. Navnet slutter på .h.',
+ 'Fordel 7 hele æbler mellem 2 personer uden at skære dem over. Se først derefter på, hvor mange decimaler %.1f viser.',
+ 'Start med %f. Indsæt et punktum og et tal mellem de to tegn. Tallet skal passe til antallet af cifre efter punktummet i 36.75.',
+ 'Hvis du skulle fortælle en ven, hvor du bor, ville du give din adresse. Hvilket tegn foran et navn betyder “adressen på” i C?',
+ 'Lav to kolonner: i og sum. Første række er 1 og 1. Næste i er 3. Husk at teste, om 5 også må komme med.',
+ 'Dæk alt fra while og frem med en finger. Udfør først det, der er tilbage. Fjern fingeren og test nu den nye værdi.',
+ 'Start ved case 2. Sæt fingeren lige efter printf("B"); og læs videre, indtil du ser break eller den afsluttende klamme.',
+ 'Prøv hver mulighed med 10. Den skal sige nej. Husk at 4 <= 10 bliver til 1, hvis du bruger resultatet i en ny sammenligning.',
+ 'Skriv 0, 1, 2, 3 over værdierne. Find først tallet under 1. Brug nu det tal som nummer i den øverste række.',
+ 'Tegn en kasse for hvert bogstav. Tegn derefter en ekstra til det tegn, der fortæller printf, at teksten er slut.',
+ 'Forestil dig, at du læser ét tegn ad gangen og stopper ved \\0. Hvor langt når du, når det allerførste tegn er \\0?',
+ 'Efter det første bytte er rækken 2 4 3 1. Flyt nu én plads til højre og sammenlign 4 med 3. Stop efter i = 2.',
+ 'Tegn to kasser, x og n. Skriv 7 i begge. Sæt en streg under den kasse, der ændres af n++, og tjek, hvilken kasse printf læser.',
+ 'Tegn en pil fra p til x. Erstat *p med navnet på den kasse, pilen rammer. Læs derefter += som “læg til og gem”.',
+ 'Tegn en pil hen til 4. Hvor mange skridt flytter du pilen for at nå 12? Flyt pilen i parentesen, før du henter tallet med *.',
+ 'Start med int tmp = *a;. Nu kan du trygt skrive en ny værdi i *a. Hvilket tal skal til sidst ligge i *b?',
+ 'Find først kortet {2,72}. Det første kort hedder p[0]. Skriv nummeret på det ønskede kort i [ ], og tilføj feltets navn efter et punktum.',
+ 'På et kort bruger du punktum. Har du kun adressen, kan du bruge et tegn, der ligner en pil fra adressen til feltet.',
+ 'Skriv ja eller nej ved hvert tal: 1.1 > 1.2, 1.3 > 1.2 og 1.2 > 1.2. Tæl kun ja.',
+ 'Skriv int s = 0; før løkken. Brug s += a[i].point; inde i løkken. Hvor skal return stå, så du ikke stopper efter første spiller?',
+ 'Tegn en streg fra malloc til den variabel, der modtager adressen. Kun den af de to pladser skal afleveres med free.',
+ 'Forestil dig 5 tal på hver 4 bytes. Du skal bestille 20 bytes. Erstat 5 med n og 4 med størrelsen af det, p peger på.',
+ 'Undgå at følge en adresse, der måske ikke findes. Sammenlign selve p med tegnfølgen for “ingen adresse”. Brug to lighedstegn.',
+ 'Forestil dig, at du sender en seddel med den første kasses adresse. Bliver sedlen større, hvis rækken får ti ekstra kasser?',
+ 'Prøv med linjen 4,hej. Her lykkes kun én læsning, selv om filen ikke er slut. Din test skal afvise den linje.',
+ 'Forestil dig, at filnavnet er stavet forkert. Så får f værdien NULL. Vælg den linje, der kun afbryder funktionen i det tilfælde.',
+ 'Test din operator med 3 og 4. Den skal give ja til 3 sammenlignet med 4, men nej til 4 sammenlignet med 4.',
+ 'Erstat inde i hovedet x = 5 med “læg 5 i x”. Testen ser nu tallet 5. Hvilke heltal betragtes som sande?',
+ 'Højden er 1,8 meter. Gang 1,8 med sig selv før du deler 81 med resultatet. Vis også decimalen, hvis den er nul.',
+ 'Sæt tallene ind: 75 + (120 - 75) / 3.0. Regn parentesen først, del forskellen med 3, og læg først derefter 75 til.',
+ 'Prøv 280 / 3. Hvis begge tal er heltal, er decimalerne væk, før resultatet gemmes. Find den mulighed, hvor divisoren allerede er et decimaltal.',
+ 'Lav en løkke med i fra 0 til n-1. Skriv double m = cm[i] / 100.0; i løkken. Brug nu kg[i] og (m*m) i printf med formatet %.1f\\n.'
+]
+const distractors={
+  1:['3.5','4.0'],2:['%2f','%.1f'],4:['6','15'],5:['0','2'],8:['2','6'],
+  9:['4','6'],12:['8','0'],13:['6','3'],18:['2','3'],26:['<=','>'],28:['2.5','45.0'],29:['95','105']
+}
+const writing=[
+  [1,'Hvorfor får x ikke værdien 3.5?','Begge tal er heltal, så divisionen giver 3, før resultatet gemmes i x som 3.0.','Hvilken type har 7 og 2?','Hvornår går decimalerne tabt?'],
+  [4,'Forklar, hvilke tal løkken lægger sammen, og hvorfor den stopper.','Løkken lægger 1, 3 og 5 sammen til 9, fordi i stiger med 2 og næste værdi, 7, er større end 5.','Hvilke værdier får i?','Hvorfor stopper løkken?'],
+  [10,'Hvorfor kan man ikke se resten af teksten?','Det første tegn erstattes af et stoptegn, så %s stopper med det samme og kun klammerne [] bliver vist.','Hvilket tegn ændres?','Hvornår stopper %s?'],
+  [13,'Hvordan kan x ændre sig, når der står *p på linjen?','p indeholder adressen på x, så *p += 3 lægger 3 direkte til x og ændrer værdien fra 6 til 9.','Hvor peger p hen?','Hvilken værdi ændres?'],
+  [18,'Forklar, hvad n tæller.','n tæller målinger over 1.2, så kun 1.3 tæller med og n ender på 1.','Hvad er grænsen?','Tæller selve grænsen med?'],
+  [20,'Forklar, hvorfor den ene brug af free er forkert.','a er et lokalt array, som forsvinder automatisk, mens b peger på plads reserveret med malloc, så kun free(b) skal bruges.','Hvor kommer de to pladser fra?','Hvilken skal frigives manuelt?'],
+  [26,'Beskriv fejlen og foreslå en rettelse.','Løkken skriver i a[4], men de fire pladser har kun indeks 0 til 3, så testen skal være i < 4.','Hvilken plads findes ikke?','Hvordan ændres testen?'],
+  [29,'Forklar beregningen uden at læse koden ord for ord.','Funktionen lægger en tredjedel af forskellen mellem de to tryk til det lave tryk og returnerer 90 for 75 og 120.','Hvad gør funktionen med forskellen?','Hvad returnerer den her?']
+]
+const $=id=>document.getElementById(id)
+const app=$('app'), key='kodehaven-v1'
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let state={},round,index,results,exam,locked,mode='mixed'
+function warn(){ $('warning').textContent='Fremskridt kan ikke gemmes i denne browser. Du kan stadig træne her.' }
+try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{warn()}
+const group=t=>bank.filter(q=>q.topic===t)
+const misses=()=>bank.filter(q=>state[q.id]===false)
+const count=list=>list.filter(q=>state[q.id]===true).length
+function stats(){
+  const n=count(bank)
+  $('stats').textContent=`${['🌱 Spire','🌿 Plante','🌷 Blomst','🌻 Solsikke','🏆 Haveekspert'][Math.floor(n/8)]} · ${n}/${bank.length} løst`
+}
+function shuffle(list){
+  const a=[...list]
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[a[i],a[j]]=[a[j],a[i]]
+  }
+  return a
+}
+function home(){
+  stats()
+  app.innerHTML=`<section class="hero">${$('plant').innerHTML}
+    <div class="label">Imperativ programmering i C</div>
+    <h1>Hej Dina!</h1>
+    <p>Hvad har du lyst til at øve i dag?</p>
+    </section>
+    <nav class="grid paths" aria-label="Vælg aktivitet">
+      <button class="card" onclick="learn()"><span class="icon">01</span><span>Lær det grundlæggende<small>Følg koden trin for trin uden point.</small></span>›</button>
+      <button class="card" onclick="explain()"><span class="icon">02</span><span>Forklar med egne ord<small>Skriv et svar og sammenlign med et eksempel.</small></span>›</button>
+      <button class="card" onclick="training()"><span class="icon">03</span><span>Træn med opgaver<small>Vælg et emne, en hurtig runde eller en miniprøve.</small></span>›</button>
+    </nav>
+    <details class="guide"><summary>Ny i C? Læs din første kode her</summary>
+      <p>Kode er en opskrift til computeren. Læs én instruktion ad gangen. Her tæller vi blomster:</p>
+      <pre>int blomster = 2;
+blomster = blomster + 1;
+printf("%d", blomster);</pre>
+      <ol><li><code>int</code> betyder heltal. Forestil dig en kasse med navnet <code>blomster</code>. Læg tallet 2 i den. Semikolon afslutter instruktionen.</li>
+      <li>Læs højre side af <code>=</code> først: 2 + 1 giver 3. Gem 3 i samme kasse i stedet for 2.</li>
+      <li><code>printf</code> viser noget på skærmen. <code>%d</code> er en plads til et heltal. Her indsættes tallet fra kassen, så du ser <b>3</b>.</li></ol>
+      <p>Prøv selv: Hvad ser du, hvis du starter med 5 blomster?</p>
+      <details><summary>Vis svaret</summary>6, fordi den anden linje lægger 1 til de 5.</details>
+      <p>Vælg “Lær det grundlæggende”, når du er klar. I opgaverne betyder ___, at du skal finde den manglende del.</p>
+    </details>`
+  scrollTo(0,0)
+}
+function training(){
+  stats()
+  app.innerHTML=`<section class="training">
+    <div class="row"><h2>Træn med opgaver</h2><button onclick="home()">Til haven</button></div>
+    <label class="mode">Svarform
+      <select id="mode">
+        <option value="mixed">Blandet</option>
+        <option value="choices">Kun multiple choice</option>
+        <option value="write">Uden svarmuligheder</option>
+      </select>
+    </label>
+    <small id="choiceNote" hidden>De tre opgaver med hele funktioner er ikke med i multiple choice.</small>
+    <div class="grid">
+    <button class="card" onclick="start(shuffle(bank).sort((a,b)=>Number(!!state[a.id])-Number(!!state[b.id])).filter(eligible).slice(0,5))"><span class="icon">5</span><span>Hurtig runde<small>5 opgaver med hints undervejs</small></span>›</button>
+    <button class="card" onclick="start(topics.map((_,i)=>shuffle(group(i).filter(q=>q.answer!==null))[0]),true)"><span class="icon">⏱</span><span>Miniprøve<small>8 opgaver · facit til sidst</small></span>›</button>
+    <button class="card" id="retry" onclick="start(misses())"><span class="icon">↻</span><span>Øv dine fejl<small id="remaining"></small></span>›</button>
+    </div>
+    <details><summary>Vælg et bestemt emne</summary>
+    <div class="grid topics">${topics.map(([name,icon],i)=>`<button class="card" onclick="start(group(${i}))">
+      <span class="icon">${esc(icon)}</span><span>${name}</span><small></small>›</button>`).join('')}</div></details>
+    <footer>Seneste resultat gemmes i denne browser. Hver 8. løste opgave giver en ny titel.</footer></section>`
+  $('mode').value=mode
+  $('mode').onchange=()=>{
+    mode=$('mode').value
+    $('choiceNote').hidden=mode!=='choices'
+    app.querySelectorAll('.topics small').forEach((label,i)=>{
+      const list=group(i).filter(eligible)
+      label.textContent=`${count(list)} af ${list.length} løst`
+    })
+    const n=misses().filter(eligible).length
+    $('retry').disabled=!n
+    $('remaining').textContent=`${n} til gentagelse i denne svarform`
+  }
+  $('mode').onchange()
+  scrollTo(0,0)
+}
+function hints(q){
+  return `<details class="guide"><summary>💡 Hint 1 · Hvor skal jeg starte?</summary><p>${esc(q.hint)}</p>
+    <details><summary>Hint 2 · Hjælp mig videre</summary><p>${esc(moreHints[q.id])}</p></details></details>`
+}
+function picker(i,action){
+  return `<select aria-label="Vælg emne" onchange="${action}(Number(this.value))">${topics.map(([name],t)=>`<option value="${t}" ${i===t?'selected':''}>${t+1}. ${name}</option>`).join('')}</select>`
+}
+const course=[
+  ['Vis tekst','printf skriver det, der står mellem de dobbelte anførselstegn. Semikolonet afslutter instruktionen.',
+   'printf("Hej");','Skærmen viser Hej. Anførselstegnene kommer ikke med.',
+   'Få skærmen til at vise Sol.','printf("___");','Sol','Anførselstegnene står der allerede. Skriv kun teksten, og husk stort S.','Nu skriver printf ordet Sol.'],
+  ['Gem et heltal','int opretter en plads til et heltal. Giv pladsen et navn, så du kan bruge tallet igen.',
+   'int fro = 3;\nprintf("%d", fro);','%d er en plads til et heltal. Her henter printf 3 fra fro.',
+   'Gem 7 i planter, så programmet viser 7.','int planter = ___;\nprintf("%d", planter);','7','Skriv tallet efter lighedstegnet. Semikolonet står der allerede.','Læs fra højre mod venstre: tallet 7 bliver gemt i planter.'],
+  ['Opdatér en variabel','Ved = regner C først højre side ud og gemmer så det nye resultat i variablen til venstre.',
+   'int fro = 4;\nfro = fro + 2;','Den gamle værdi er 4. Efter linje 2 står der 6 i fro.',
+   'Du har 5 frø og får 3 mere. Skriv det manglende regnetegn.','int fro = 5;\nfro = fro ___ 3;','+','Skal du lægge til eller trække fra? Skriv tegnet, ikke resultatet.','5 + 3 giver 8. Den korte skrivemåde er fro += 3;'],
+  ['Regn med decimaler','Med to heltal smider divisionen resten væk. Skriv et decimaltal med punktum for at beholde decimalerne.',
+   'double liter = 5 / 2.0;','5 / 2 giver 2. Med 2.0 får du 2,5 liter i stedet.',
+   'Del 7 liter ligeligt mellem to bede. Skriv 2 med én decimal.','double liter = 7 / ___;','2.0','I C skriver du punktum i stedet for dansk decimalkomma.','Begge bede får 3,5 liter. Det er typen af tallene omkring /, der afgør divisionen.'],
+  ['Træf et valg','if betyder “hvis”. Koden i klammerne kører kun, når sammenligningen er sand.',
+   'if (lys > 5) {\n    printf("Sol");\n}','> betyder større end. Ved 6 kommer der Sol på skærmen, men ved 5 sker der intet.',
+   'Vis Vand, når fugt er mindre end 3, men ikke når den er 3.','int fugt = 2;\nif (fugt ___ 3) {\n    printf("Vand");\n}','<','Vend den spidse ende af tegnet mod det mindste tal. Der skal ikke være lighed med.','2 < 3 er sandt, så skærmen viser Vand. 3 < 3 ville være falsk.'],
+  ['Gentag med for','Læs parentesen i tre dele: startværdi, betingelse og ændring efter hver tur. i++ lægger 1 til i.',
+   'for (int i = 0; i < 2; i++) {\n    printf("*");\n}','Ved i = 0 og 1 skrives en stjerne. Ved 2 stopper løkken. Du ser **.',
+   'Skriv grænsen, så løkken viser fire stjerner.','for (int i = 0; i < ___; i++) {\n    printf("*");\n}','4','De fire ture skal have numrene 0, 1, 2 og 3. Hvilket tal skal være det første, der ikke kommer med?','i når 4, men testen 4 < 4 er falsk. Der kommer præcis ****.'],
+  ['Find et tal i et array','Et array er en række pladser med samme type. Pladsens nummer kaldes et indeks. Den første plads har nummer 0.',
+   'int bed[] = {6, 3, 9};\nprintf("%d", bed[1]);','bed[0] er 6. bed[1] er derfor det andet tal, 3.',
+   'Hent 12 fra rækken. Skriv pladsens nummer, ikke værdien.','int bed[] = {5, 8, 12, 4};\nprintf("%d", bed[___]);','2','Skriv numrene 0, 1, 2, 3 over rækken. Find det, der står over 12.','bed[2] henter tredje værdi. Det samme princip gælder for tegn i en tekst.'],
+  ['Lav en funktion','En funktion er en opskrift. Tallet, du giver den, får et lokalt navn. return sender resultatet tilbage.',
+   'int dobbelt(int x) {\n    return x * 2;\n}','dobbelt(4) giver 8. Her betyder * gange.',
+   'Skriv det engelske nøgleord, der sender resultatet tilbage.','int tredobbelt(int x) {\n    ___ x * 3;\n}','return','Se starten af linjen inde i klammerne i eksemplet.','tredobbelt(4) giver 12. return sender tallet tilbage til den kode, der bruger funktionen.'],
+  ['Følg en pointer','En pointer gemmer en adresse. & finder en adresse, og * foran en eksisterende pointer følger adressen.',
+   'int x = 2;\nint *p = &x;\n*p = 5;','p peger på x. Når vi skriver 5 gennem p, ændres x fra 2 til 5.',
+   'Sæt ét tegn foran vand, så p får adressen på vand.','int vand = 3;\nint *p = ___vand;\n*p = 8;','&','Du skal finde adressen, ikke følge den endnu. Se linje 2 ovenfor.','&vand giver adressen. Derfor ændrer den sidste linje vand til 8.'],
+  ['Saml felter i en struct','En struct samler flere oplysninger på ét kort. Et punktum vælger et felt på kortet.',
+   'struct Bed { int nr; int fro; };\nstruct Bed a = {1, 7};\nprintf("%d", a.nr);','Første tal er nr, andet tal er fro. a.nr viser 1.',
+   'Vis, hvor mange frø der er i bed b. Skriv kun feltets navn.','struct Bed { int nr; int fro; };\nstruct Bed b = {2, 9};\nprintf("%d", b.___);','fro','Find navnet efter det andet int i den første linje.','b.fro vælger det andet felt og viser 9.'],
+  ['Frigiv hukommelse','malloc reserverer ekstra plads og returnerer en adresse. Når du ikke længere har brug for pladsen, afleverer du den med free.',
+   'int *p = malloc(2 * sizeof *p);\nfree(p);','sizeof *p er pladsen til ét heltal. Her beder vi om plads til to og afleverer den igen.',
+   'Aflevér pladsen til fire tal. Skriv funktionens navn.','int *tal = malloc(4 * sizeof *tal);\n___(tal);','free','Brug samme funktion som i eksemplets sidste linje.','free(tal) afleverer pladsen. Brug ikke tal til at læse fra den bagefter. Begge funktioner kræver stdlib.h.'],
+  ['Læs en fil','fopen åbner en fil. "r" betyder læs. Hvis det lykkes, kan fscanf læse tal fra filen. fclose lukker den igen.',
+   'FILE *f = fopen("bed.txt", "r");\nif (f) {\n    fclose(f);\n}','if (f) sørger for, at vi kun lukker en fil, der faktisk blev åbnet.',
+   'Luk filen efter forsøget på at læse tallet.','FILE *f = fopen("tal.txt", "r");\nif (f) {\n    int n;\n    fscanf(f, "%d", &n);\n    ___(f);\n}','fclose','Det er en fil, ikke plads fra malloc. Se den sidste funktion i eksemplet.','fclose(f) lukker filen. Vil du bruge n, skal du først tjekke, om fscanf returnerede 1.'],
+  ['Saml det hele: BMI','Brug en funktion til at regne BMI. Højden skal først fra centimeter til meter, og nævneren skal være højden gange sig selv.',
+   'double m = 180 / 100.0;\ndouble bmi = 81 / (m * m);','180 cm bliver til 1,8 meter. 81 divideret med 3,24 giver 25.',
+   'Brug variablen m to gange. Skriv det manglende regnetegn.','double bmi(double kg, int cm) {\n    double m = cm / 100.0;\n    return kg / (m ___ m);\n}','*','Højden skal ganges med sig selv. C bruger ikke bogstavet x til at gange.','bmi(72, 200) giver 18, fordi 72 divideret med (2 gange 2) er 18.']
+]
+function gapCode(code,width=7){
+  const [left,right]=code.split('___')
+  return `<pre>${esc(left)}<input class="gap" aria-label="Manglende kode" style="--width:${width}ch" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="…">${esc(right)}</pre>`
+}
+function learn(i=0){
+  $('stats').textContent='Øveområde · uden point'
+  const [name,intro,example,why,task,code,expected,hint,success]=course[i]
+  app.innerHTML=`<section class="panel">
+    <div class="row"><select aria-label="Hop til lektion" onchange="learn(Number(this.value))">${course.map(([title],j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}. ${esc(title)}</option>`).join('')}</select><button onclick="home()">Til haven</button></div>
+    <progress value="${i+1}" max="${course.length}" aria-label="Lektion"></progress>
+    <h2>${esc(name)}</h2><p>${esc(intro)}</p>
+    <div class="demo"><span class="label">Eksempel</span><pre>${esc(example)}</pre>${esc(why)}</div>
+    <span class="label">Din tur · ${i+1} af ${course.length}</span><p>${esc(task)}</p>
+    <form id="practice">${gapCode(code,10)}<button class="primary">Tjek kode</button></form>
+    <div id="reply" aria-live="polite"></div>
+    <details class="guide"><summary>Få et hint</summary><p>${esc(hint)}</p>
+      <details><summary>Se den færdige kode</summary><pre>${esc(code.replace('___',expected))}</pre>${esc(success)}</details>
+    </details>
+    ${i===3?`<div class="guide"><b>Prøv selv: Del æbler mellem to personer</b>
+      <label for="fruit">Træk for at ændre antallet af æbler</label>
+      <input id="fruit" type="range" min="1" max="12" value="7" oninput="divide(this.value)">
+      <output id="division" for="fruit"></output></div>`:''}
+    <div class="row lessonNav"><button ${i===0?'disabled':''} onclick="learn(${i-1})">← Forrige</button>
+    <button id="forward" onclick="${i+1===course.length?'training()':`learn(${i+1})`}">${i+1===course.length?'Træn med opgaver':'Næste lektion'} →</button></div></section>`
+  if(i===3)divide(7)
+  const field=$('practice').querySelector('input')
+  $('practice').onsubmit=e=>{
+    e.preventDefault()
+    const ok=(i===0?field.value:field.value.trim())===expected
+    $('reply').innerHTML=`<div class="feedback ${ok?'':'miss'}"><b>${ok?'Det passer!':'Prøv igen'}</b><p>${esc(ok?success:hint)}</p></div>`
+    $('forward').classList.toggle('primary',ok)
+    if(!ok)field.select()
+    $('reply').scrollIntoView({block:'nearest'})
+  }
+  field.oninput=()=>{$('reply').replaceChildren();$('forward').classList.remove('primary')}
+  scrollTo(0,0)
+}
+function divide(n){
+  $('division').innerHTML=`<p>${'🍎'.repeat(n)}</p><code>${n} / 2 = ${Math.floor(n/2)}</code> hele æbler hver. Rest: ${n%2}.<br><code>${n}.0 / 2 = ${(n/2).toFixed(1)}</code> æbler hver, når vi må dele æblerne.`
+}
+function explain(i=0){
+  $('stats').textContent='Skriveøvelse · uden point'
+  const [id,prompt,model,...checks]=writing[i], q=bank[id]
+  app.innerHTML=`<section class="panel">
+    <div class="row">${picker(i,'explain')}<button onclick="home()">Til haven</button></div>
+    <h2>${esc(prompt)}</h2><pre>${esc(q.code)}</pre>
+    <form id="writing"><label>Forklar med én eller to sætninger
+    <textarea id="draft" placeholder="Koden gør … fordi …" required></textarea></label>
+    <button class="primary">Sammenlign med eksempel</button></form>${hints(q)}
+    <div id="reply" aria-live="polite"></div></section>`
+  $('writing').onsubmit=e=>{
+    e.preventDefault()
+    const value=$('draft').value.trim()
+    if(!value){$('draft').value='';$('draft').reportValidity();return}
+    $('reply').innerHTML=`<div class="guide"><b>Dit svar</b><p class="compare">${esc(value)}</p></div>
+      <div class="feedback"><b>Et muligt eksamenssvar</b><p>${esc(model)}</p>
+      <b>Tjek selv</b><p>Du behøver ikke bruge samme ord. Kan du finde svar på begge spørgsmål i din tekst?</p>
+      <ul>${checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+      <details class="guide"><summary>Se hele forklaringen</summary>${steps(q)}</details>
+      <div class="row"><button onclick="$('draft').focus()">Ret mit svar</button>
+      <button class="primary" onclick="${i===7?'home()':`explain(${i+1})`}">${i===7?'Til haven':'Næste skriveøvelse →'}</button></div>`
+    $('reply').scrollIntoView({block:'start'})
+  }
+  $('draft').oninput=()=>{$('reply').replaceChildren()}
+  scrollTo(0,0)
+}
+const writtenPrompts={
+  0:'Skriv headerens filnavn, fx navn.h.',
+  7:'Skriv begge grænser med x til venstre, først den nedre, så den øvre. Brug &&.',
+  11:'Skriv de fire tal adskilt af mellemrum.',
+  14:'Skriv udtrykket med p, + og en stjerne.',
+  20:'Skriv kun den linje, der skal fjernes.',
+  21:'Skriv et kald til malloc med n gange størrelsen af *p.',
+  22:'Skriv en sammenligning med p til venstre og NULL til højre.',
+  23:'Hvad er a i funktionen, når arrayet er sendt ind? Skriv ét fagord.',
+  25:'Skriv en if-linje, der bruger ! på f og returnerer 1 ved fejl.',
+  27:'Hvilken operator skal erstatte = for at sammenligne x med 5? Skriv kun operatoren.',
+  30:'Skriv brøken med 2 * dia + sys i tælleren og et decimaltal i nævneren.'
+}
+function prepare(q){
+  const a=q.answer
+  if(mode==='choices'&&!Array.isArray(a))return {...q,answer:[a,...distractors[q.id]]}
+  if(mode!=='write'||!Array.isArray(a))return q
+  const answer=({0:'stdio.h',23:'pointer',27:'=='})[q.id]||a[0]
+  const title=[23,27].includes(q.id)?writtenPrompts[q.id]:q.title+' '+(writtenPrompts[q.id]||'')
+  return {...q,title,answer}
+}
+function eligible(q){return mode!=='choices'||q.answer!==null}
+function start(list,test=false){
+  round=list.filter(eligible).map(q=>prepare(bank[q.id]))
+  exam=test; index=0; results=[]; show()
+}
+function show(){
+  locked=false
+  const q=round[index], a=q.answer
+  const inline=typeof a==='string'&&q.code.includes('___')
+  app.innerHTML=`<section class="panel">
+    <div class="row"><small>${exam?'Miniprøve':topics[q.topic][0]} · ${index+1} af ${round.length}</small><button onclick="home()">Afslut</button></div>
+    <progress value="${index+1}" max="${round.length}"></progress>
+    ${exam?'':`<aside class="guide"><b>Før du prøver</b><p>${esc(lessons[q.id][0])}</p></aside>`}
+    <h2>${esc(q.title)}</h2>${q.code&&!inline?`<pre>${esc(q.code)}</pre>`:''}
+    <form id="form">${Array.isArray(a)?shuffle(a).map(v=>`<button type="button" onclick="answer(this.textContent)">${esc(v)}</button>`).join(''):
+    `${inline?gapCode(q.code,Math.max(8,a.length+5)):a===null?'<small>Selvrettelse: Sammenlign med et løsningsforslag. Koden køres ikke.</small><textarea aria-label="Din C-kode" spellcheck="false" placeholder="Skriv din funktion her" required></textarea>':'<input aria-label="Dit svar" placeholder="Skriv dit svar" autocomplete="off" required>'}
+    <button class="primary">${a===null?'Vis løsningsforslag':exam?'Aflever svar':'Tjek svar'}</button>`}</form>
+    ${exam?'':hints(q)}
+    <div id="reply" aria-live="polite"></div></section>`
+  $('form').onsubmit=e=>{
+    e.preventDefault()
+    const field=e.target.elements[0]
+    if(!field.value.trim()){field.value='';field.reportValidity();return}
+    answer(field.value.trim())
+  }
+  scrollTo(0,0)
+}
+function steps(q){
+  return `<b>Sådan kan du tænke</b><ol>${lessons[q.id].slice(1).map(text=>`<li>${esc(text)}</li>`).join('')}</ol>`
+}
+function solution(q,value,ok){
+  const correct=Array.isArray(q.answer)?q.answer[0]:q.answer
+  return `<div class="feedback ${ok?'':'miss'}"><h3>${ok?'🌱 Rigtigt!':'Ikke helt. Lad os tage det trin for trin.'}</h3>
+    <p>${ok?'':`Dit svar: <b>${esc(value)}</b><br>`}Facit: <b>${esc(correct)}</b></p>
+    ${exam?`<p>${esc(lessons[q.id][0])}</p>`:''}${steps(q)}</div>`
+}
+function matches(q,value){
+  if(Array.isArray(q.answer))return value===q.answer[0]
+  if(mode!=='write'||!Array.isArray(bank[q.id].answer))return value.replace(',','.')===q.answer
+  if(q.id===0)return /^(?:#include\s*)?<stdio\.h>$|^stdio\.h$/.test(value)
+  if(q.id===23)return /^(en )?(int[- ]?)?(pointer|pegepind)$/i.test(value)
+  if(q.id===11)return value.split(/[,\s]+/).join(' ')===q.answer
+  if([6,10].includes(q.id))return value===q.answer
+  const compact=s=>s.replace(/\s/g,'').replace(/;$/,'')
+  const alternative={14:['p[2]'],21:['malloc(n*sizeof(*p))'],22:['!p'],25:['if(!f){return1;}'],30:['(2*dia+sys)/3.']}
+  return compact(value)===compact(q.answer)||!!alternative[q.id]?.includes(compact(value))
+}
+function answer(value){
+  if(locked)return
+  locked=true
+  const q=round[index], a=q.answer
+  for(const el of $('form').elements)el.disabled=true
+  if(a===null){
+    $('reply').innerHTML=`<pre>${esc(q.why)}</pre>${steps(q)}<p>Din kode må gerne se anderledes ud. Giver den samme resultat, også i testeksemplerne?</p>
+      <div class="row"><button onclick="record(false,'')">Øv igen senere</button><button class="primary" onclick="record(true,'')">Min løsning virker ✓</button></div>`
+    $('reply').scrollIntoView({block:'start'})
+    return
+  }
+  const ok=matches(q,value)
+  record(ok,value)
+}
+function record(ok,value){
+  const q=round[index]
+  results.push({q,ok,value})
+  state[q.id]=ok
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+  if(exam||q.answer===null){next();return}
+  stats()
+  $('reply').innerHTML=solution(q,value,ok)+`<p></p><button class="primary" onclick="next()">${index+1===round.length?'Se resultat':'Næste opgave'} →</button>`
+  $('reply').querySelector('button').focus({preventScroll:true})
+  $('reply').scrollIntoView({block:'start'})
+}
+function next(){
+  if(++index<round.length){show();return}
+  stats()
+  const failed=results.filter(r=>!r.ok)
+  app.innerHTML=`<section class="panel"><div class="label">Runden er slut</div>
+    <h1>${round.length-failed.length} af ${round.length} løst</h1>
+    <p>${failed.length?'Godt øvet! Prøv de svære igen, mens du husker forklaringen.':'🌻 Fuld plade, Dina! Prøv at forklare en løsning højt uden at kigge.'}</p>
+    <div class="row"><button onclick="home()">Til haven</button>${failed.length?'<button class="primary" onclick="start(results.filter(r=>!r.ok).map(r=>r.q))">Øv rundens fejl →</button>':''}</div>
+    ${exam?results.map(({q,value,ok})=>`<h2>${esc(q.title)}</h2>${q.code?`<pre>${esc(q.code)}</pre>`:''}${solution(q,value,ok)}`).join(''):''}</section>`
+  scrollTo(0,0)
+}
+home()
+</script>
+</html>
